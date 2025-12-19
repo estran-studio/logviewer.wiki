@@ -1,0 +1,34 @@
+**[[Home]]**
+
+### Getting Started
+- [[Installation]]
+- [[CLI-Usage]]
+- [[Configuration]]
+
+### Core Features
+- [[Field-Extraction]]
+- [[Templates]]
+- [[Variables]]
+- [[Multi-Context-Search]]
+- [[Shell-Completion]]
+
+### Log Sources
+- [[Backends]]
+  - Kubernetes
+  - Docker
+  - SSH / Local
+  - OpenSearch
+  - Splunk
+  - CloudWatch
+
+### AI Integration
+- [[MCP-Integration]]
+- [[LLM-Usage-Guide]]
+
+### Help
+- [[Troubleshooting]]
+- [[FAQ]]
+
+---
+
+[GitHub](https://github.com/bascanada/logviewer) | [Issues](https://github.com/bascanada/logviewer/issues)
