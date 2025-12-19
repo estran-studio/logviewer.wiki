@@ -28,12 +28,12 @@ LogViewer solves the problem of managing logs scattered across multiple systemsâ
 
 ### Log Sources (Backends)
 - [[Backends]] - Detailed setup for each backend:
-  - Kubernetes (K8s)
-  - Docker (local and remote)
-  - SSH / Local commands
-  - OpenSearch / Elasticsearch
-  - Splunk
-  - AWS CloudWatch
+  - [[Backends#kubernetes|Kubernetes]]
+  - [[Backends#docker|Docker]]
+  - [[Backends#ssh|SSH]] / [[Backends#local-commands|Local]]
+  - [[Backends#opensearch--elasticsearch|OpenSearch / Elasticsearch]]
+  - [[Backends#splunk|Splunk]]
+  - [[Backends#aws-cloudwatch|CloudWatch]]
 
 ### AI Integration
 - [[MCP-Integration]] - Set up the MCP server for AI agents
