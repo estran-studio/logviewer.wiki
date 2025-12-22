@@ -90,6 +90,92 @@ logviewer -i ctx -f level=ERROR -f service=payment query log
 logviewer -i ctx query field
 ```
 
+### Filter Operators
+
+The `-f` flag supports comparison and pattern operators:
+
+```bash
+# Equality (default)
+logviewer -i ctx -f level=ERROR query log
+
+# Not equal
+logviewer -i ctx -f "level!=DEBUG" query log
+
+# Comparison operators
+logviewer -i ctx -f "latency_ms>1000" query log      # Greater than
+logviewer -i ctx -f "latency_ms>=500" query log      # Greater or equal
+logviewer -i ctx -f "latency_ms<100" query log       # Less than
+logviewer -i ctx -f "status_code<=299" query log     # Less or equal
+
+# Regex matching
+logviewer -i ctx -f "message~=.*timeout.*" query log     # Matches regex
+logviewer -i ctx -f "message!~=.*success.*" query log    # Does not match regex
+```
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `=` | Equals | `level=ERROR` |
+| `!=` | Not equals | `level!=DEBUG` |
+| `>` | Greater than | `latency_ms>1000` |
+| `>=` | Greater or equal | `latency_ms>=500` |
+| `<` | Less than | `latency_ms<100` |
+| `<=` | Less or equal | `status_code<=299` |
+| `~=` | Regex match | `message~=.*error.*` |
+| `!~=` | Regex not match | `message!~=.*success.*` |
+
+## Complex Queries
+
+For complex filtering with boolean logic, use the `-q` / `--query` flag:
+
+```bash
+# OR logic
+logviewer -i ctx -q "level=ERROR OR level=WARN" query log
+
+# AND logic
+logviewer -i ctx -q "level=ERROR AND service=payment" query log
+
+# NOT logic
+logviewer -i ctx -q "NOT level=DEBUG" query log
+
+# Parentheses for grouping
+logviewer -i ctx -q "(level=ERROR OR level=WARN) AND service=api" query log
+
+# Combine with comparison operators
+logviewer -i ctx -q "latency_ms>=500 AND latency_ms<2000" query log
+
+# Check field existence
+logviewer -i ctx -q "exists(trace_id)" query log
+logviewer -i ctx -q "exists(trace_id) AND level=ERROR" query log
+```
+
+### Symbolic Operators
+
+You can use symbolic operators instead of keywords:
+
+```bash
+# These are equivalent
+logviewer -i ctx -q "level=ERROR OR level=WARN" query log
+logviewer -i ctx -q "level=ERROR || level=WARN" query log
+
+logviewer -i ctx -q "level=ERROR AND service=api" query log
+logviewer -i ctx -q "level=ERROR && service=api" query log
+```
+
+| Keyword | Symbol | Description |
+|---------|--------|-------------|
+| `AND` | `&&` | Both conditions must match |
+| `OR` | `\|\|` | Either condition must match |
+| `NOT` | — | Negate the condition |
+
+### Combining -f and -q
+
+The `-f` and `-q` flags can be combined. All conditions are ANDed together:
+
+```bash
+# -f filters combined with -q expression
+logviewer -i ctx -f service=payment -q "level=ERROR OR latency_ms>1000" query log
+```
+
 ## Output Formatting
 
 ### Custom Templates
@@ -232,7 +318,8 @@ logviewer -i app query log | grep -oP 'userId=\K\d+' | sort -u
 | `--last` | Time duration (e.g., "10m", "1h") |
 | `--from`, `--to` | Absolute time range |
 | `--size` | Max results to return |
-| `-f, --field` | Field filter (repeatable) |
+| `-f, --field` | Field filter with operators (repeatable) |
+| `-q, --query` | Complex query with boolean logic |
 | `--format` | Output template |
 | `--refresh` | Poll interval for tailing |
 | `--var` | Context variable (repeatable) |

@@ -118,6 +118,81 @@ contexts:
         last: 1h
 ```
 
+### Filters in Config
+
+Define filters directly in context configuration:
+
+```yaml
+contexts:
+  # Simple filter
+  error-logs:
+    client: my-splunk
+    search:
+      filter:
+        field: level
+        value: ERROR
+
+  # Filter with operator
+  slow-requests:
+    client: my-splunk
+    search:
+      filter:
+        field: latency_ms
+        op: gt              # gt, gte, lt, lte, equals, match, regex, wildcard, exists
+        value: "1000"
+
+  # Negated filter (NOT)
+  non-debug-logs:
+    client: my-splunk
+    search:
+      filter:
+        field: level
+        op: match
+        value: DEBUG
+        negate: true        # Excludes matching logs
+
+  # Boolean logic with nested filters
+  critical-events:
+    client: my-splunk
+    search:
+      filter:
+        logic: or           # and, or, not
+        filters:
+          - field: level
+            value: ERROR
+          - field: latency_ms
+            op: gt
+            value: "1000"
+
+  # Complex nested filter
+  errors-not-payment:
+    client: my-splunk
+    search:
+      filter:
+        logic: and
+        filters:
+          - field: level
+            value: ERROR
+          - logic: not
+            filters:
+              - field: service
+                value: payment-service
+```
+
+Available filter operators:
+
+| Operator | Description |
+|----------|-------------|
+| `equals` | Exact match (default) |
+| `match` | Text search (analyzed) |
+| `gt` | Greater than |
+| `gte` | Greater or equal |
+| `lt` | Less than |
+| `lte` | Less or equal |
+| `regex` | Regular expression |
+| `wildcard` | Wildcard pattern |
+| `exists` | Field exists |
+
 ### Using Contexts
 
 ```bash
