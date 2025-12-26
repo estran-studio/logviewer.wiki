@@ -40,6 +40,23 @@ contexts:
         cmd: 'tail -n {{or .Size.Value 200}} /var/log/app.log'
 ```
 
+### High-Performance Mode with hl
+
+When [hl](https://github.com/pamburus/hl) is installed, LogViewer can use it for significantly faster log filtering. Instead of using `cmd`, specify `paths` to enable hl:
+
+```yaml
+clients:
+  local-hl:
+    type: local
+    options:
+      paths:
+        - /var/log/app.log
+        - /var/log/app.*.log
+      cmd: 'cat /var/log/app.log'  # Fallback if hl is not available
+```
+
+See [[HL-Integration]] for details.
+
 ### Shell Configuration
 
 By default:
@@ -107,6 +124,30 @@ contexts:
 | `user` | SSH username | Required |
 | `privateKey` | Path to private key | `~/.ssh/id_rsa` |
 | `disablePTY` | Disable PTY allocation | `false` |
+| `paths` | File paths for hl-based filtering | - |
+| `preferNativeDriver` | Force native mode, skip hl | `false` |
+
+### High-Performance Mode with hl
+
+When [hl](https://github.com/pamburus/hl) is installed on the remote server, LogViewer can use it for server-side filtering. This significantly reduces network transfer for large log files:
+
+```yaml
+clients:
+  remote-server-hl:
+    type: ssh
+    options:
+      addr: server.example.com:22
+      user: admin
+      privateKey: ~/.ssh/id_rsa
+      disablePTY: true
+      paths:
+        - /var/log/app.log
+      cmd: 'cat /var/log/app.log'  # Fallback if hl is not on remote
+```
+
+LogViewer automatically detects if hl is available on the remote server and uses it when possible. If hl is not found, it falls back to the `cmd` option.
+
+See [[HL-Integration]] for details.
 
 ---
 

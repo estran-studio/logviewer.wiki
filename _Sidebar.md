@@ -14,12 +14,13 @@
 
 ### Log Sources
 - [[Backends]]
-  - Kubernetes
-  - Docker
-  - SSH / Local
-  - OpenSearch
-  - Splunk
-  - CloudWatch
+    - Kubernetes
+    - Docker
+    - SSH / Local
+    - OpenSearch
+    - Splunk
+    - CloudWatch
+- [[HL-Integration]]
 
 ### AI Integration
 - [[MCP-Integration]]
