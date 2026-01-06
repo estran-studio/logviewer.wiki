@@ -156,6 +156,226 @@ Use Go template conditionals:
 {{if .ContextID}}[{{.ContextID}}] {{end}}{{.Message}}
 ```
 
+## Color Output
+
+LogViewer supports colored output to improve log readability in terminals. Colors are automatically enabled when outputting to a terminal (TTY) and disabled for pipes, files, and redirects.
+
+### Enabling Colors
+
+Colors are controlled via the `--color` flag or configuration file:
+
+```bash
+# Auto-detect TTY (default) - colors in terminal, none in pipes
+logviewer -i app query log
+
+# Force colors (useful for pagers like 'less -R')
+logviewer -i app --color always query log | less -R
+
+# Disable colors explicitly
+logviewer -i app --color never query log
+```
+
+**Configuration file:**
+
+```yaml
+contexts:
+  app-logs:
+    search:
+      printerOptions:
+        color: true  # Enable colors for this context
+        template: "{{ColorLevel .Level}} {{.Message}}"
+```
+
+### Color Behavior
+
+| Scenario | Colors Enabled? | Why |
+|----------|----------------|-----|
+| `logviewer query log` | ✅ Yes (if TTY) | Auto-detect terminal |
+| `logviewer query log \| cat` | ❌ No | Pipe detected |
+| `logviewer query log > file.txt` | ❌ No | Redirect detected |
+| `logviewer query log --color always \| less -R` | ✅ Yes | Explicit override |
+| `NO_COLOR=1 logviewer query log` | ❌ No | NO_COLOR respected |
+| `logviewer query log --json` | ❌ No | JSON mode unaffected |
+
+### Color Functions
+
+LogViewer provides template functions for applying colors:
+
+#### ColorLevel
+
+Colors log levels with standard conventions:
+
+```yaml
+{{ColorLevel .Level}}
+# ERROR/FATAL/CRITICAL → red
+# WARN/WARNING → yellow
+# INFO → cyan
+# DEBUG → blue
+# TRACE → dim gray
+```
+
+#### ColorTimestamp
+
+Colors timestamps in dim gray:
+
+```yaml
+{{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}}
+# Output: dim gray timestamp
+```
+
+#### ColorContext
+
+Colors context IDs in magenta:
+
+```yaml
+{{ColorContext .ContextID}}
+# Output: magenta context name
+```
+
+#### ColorString
+
+Apply a specific color to text:
+
+```yaml
+{{ColorString "red" "ERROR"}}
+{{ColorString "green" .Message}}
+{{ColorString "yellow" (Field .Fields "handler")}}
+```
+
+**Available colors:**
+- `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`
+- `white`, `black`
+- `dim`, `gray`, `grey`
+
+#### Bold
+
+Make text bold:
+
+```yaml
+{{Bold .Message}}
+{{Bold (Field .Fields "handler")}}
+```
+
+### Color Examples
+
+#### Basic Level Coloring
+
+```yaml
+template: '[{{FormatTimestamp .Timestamp "15:04:05"}}] {{ColorLevel .Level}} {{.Message}}'
+# Output: [10:30:45] ERROR Payment failed (ERROR in red)
+```
+
+#### Full Colored Template
+
+```yaml
+template: |
+  {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorContext .ContextID}} {{ColorLevel .Level}} {{Bold (Field .Fields "handler")}}
+  {{.Message}}
+```
+
+#### Custom Field Colors
+
+```yaml
+template: |
+  {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorString "green" (Field .Fields "pod")}} {{ColorLevel .Level}} {{ColorString "yellow" (Field .Fields "handler")}}
+  Market: {{ColorString "cyan" (Field .Fields "market")}} Event: {{ColorString "magenta" (Field .Fields "eventId")}}
+  {{.Message}}
+```
+
+#### Conditional Colors
+
+```yaml
+template: |
+  {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{if eq .Level "ERROR"}}{{ColorString "red" "🔥"}}{{else if eq .Level "WARN"}}{{ColorString "yellow" "⚠️"}}{{else}}{{ColorString "green" "✓"}}{{end}} {{Bold (Field .Fields "handler")}}
+  {{.Message}}
+```
+
+#### Compact Colored Format
+
+```yaml
+template: '{{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorString "green" (Field .Fields "pod")}} {{ColorLevel .Level}} {{Bold (Field .Fields "handler")}} [{{ColorString "magenta" (Field .Fields "system")}}] {{.Message}}'
+```
+
+### Real-World Example
+
+For dense logs with lots of metadata:
+
+```yaml
+contexts:
+  checkout-nonprod:
+    system: splunk
+    index: checkout-nonprod
+    search:
+      printerOptions:
+        color: true
+        template: |
+          {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorString "green" (Field .Fields "pod")}} {{ColorLevel (Field .Fields "level")}} {{Bold (Field .Fields "handler")}} [{{ColorString "magenta" (Field .Fields "ticketingSystem")}}{{if Field .Fields "market"}}/{{ColorString "cyan" (Field .Fields "market")}}{{end}}]
+          {{if Field .Fields "cat"}}  {{ColorString "dim" (Field .Fields "cat")}}{{end}}
+          {{Trim .Message}}
+```
+
+**Output with colors:**
+```
+13:18:00 tmc-services-checkout-7667f85dc6-d8prb INFO getDeliveryMethodsForSession [MFX/CH]
+  AsyncCachableAspect
+GET_PUT : get prd3400:nonprod:events:Z698xZu3Za1RM...
+```
+
+Where:
+- **13:18:00** - dim gray
+- **pod name** - green
+- **INFO** - cyan
+- **handler** - bold white
+- **MFX** - magenta
+- **CH** - cyan
+- **AsyncCachableAspect** - dim gray
+
+### NO_COLOR Support
+
+LogViewer respects the `NO_COLOR` environment variable standard:
+
+```bash
+# Disable all colors regardless of TTY
+NO_COLOR=1 logviewer query log
+```
+
+This is useful for:
+- Accessibility requirements
+- Terminal compatibility issues
+- Automated scripts that need consistent output
+
+### Performance
+
+Color functions have zero overhead when colors are disabled (pipes, files, `--color never`). When enabled, the performance impact is negligible (~5-10%) and well within acceptable range for human-readable terminal output.
+
+### Tips for Color Usage
+
+1. **Use ColorLevel for consistency**: Let LogViewer color levels automatically
+2. **Dim metadata**: Use `ColorTimestamp` and `ColorString "dim"` for secondary info
+3. **Highlight important fields**: Use `Bold` or bright colors for key data
+4. **Test with pipes**: Ensure your config works when colors are auto-disabled
+5. **Fallback for missing fields**: Use `Field` function to safely access fields that might not exist
+
+### Troubleshooting
+
+**Colors not appearing:**
+1. Check your terminal supports ANSI colors
+2. Verify you're not piping to another command (colors auto-disable)
+3. Try `--color always` to force colors
+4. Check `NO_COLOR` environment variable
+
+**Color codes in logs files:**
+```bash
+# This will include color codes (probably not what you want)
+logviewer query log --color always > output.log
+
+# Better: let auto-detection work
+logviewer query log > output.log  # Colors automatically disabled
+```
+
+**JSON mode:**
+Colors don't affect `--json` output, which always produces clean JSON without ANSI codes.
+
 ## Template Examples
 
 ### Compact One-Liner

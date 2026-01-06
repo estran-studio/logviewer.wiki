@@ -333,6 +333,7 @@ contexts:
 |--------|-------------|---------|
 | `endpoint` | OpenSearch URL | Required |
 | `index` | Index pattern | Required in context |
+| `timestampFormat` | Custom timestamp format (e.g. `2006-01-02 15:04:05`) | RFC3339 |
 
 ---
 
