@@ -129,17 +129,131 @@ Format fields as inline key=value pairs:
 # [ERROR] orderId=12345 userId=789 Payment failed
 ```
 
-### ExpandJson
+### JSON Formatting Functions
 
-Pretty-print JSON found in the message:
+LogViewer automatically detects and formats JSON objects and arrays in log messages. These functions help you control how JSON is displayed.
+
+#### ExpandJson
+
+Automatically detects and pretty-prints JSON with full indentation and colors (when enabled):
 
 ```yaml
 {{.Timestamp.Format "15:04:05"}} {{.Level}}
 {{.Message}}
 {{ExpandJson .Message}}
-
-# If message contains JSON, it's formatted with indentation and colors
 ```
+
+**Features:**
+- Detects both JSON objects `{...}` and arrays `[...]`
+- Handles nested JSON structures
+- Ignores empty JSON (`{}` or `[]`)
+- Colored output when colors are enabled
+- Supports escaped characters and special characters
+
+**Example:**
+
+Input message:
+```
+Outbound: {"redirectUrl":"https://payments.example.com","sessionId":"ABC123"}
+```
+
+Output:
+```
+Outbound:
+{
+  "redirectUrl": "https://payments.example.com",
+  "sessionId": "ABC123"
+}
+```
+
+#### ExpandJsonLimit
+
+Limits the number of lines displayed for large JSON structures:
+
+```yaml
+{{.Message}}{{ExpandJsonLimit .Message 10}}
+```
+
+**Use case:** Long arrays or objects with many fields
+
+**Example:**
+
+```
+Data: [item1, item2, item3, ..., item100]
+
+# With limit of 5 lines:
+Data:
+[
+  "item1",
+  "item2",
+  "item3"
+  ... (truncated, 97 more lines)
+```
+
+#### ExpandJsonLimitDepth
+
+Limits the depth of nested JSON structures to prevent cluttered output:
+
+```yaml
+{{.Message}}{{ExpandJsonLimitDepth .Message 2}}
+```
+
+**Use case:** Deeply nested objects where you only care about top-level fields
+
+**Example with depth=2:**
+
+Input:
+```json
+{"user": {"profile": {"address": {"city": "NYC", "zip": "10001"}}}}
+```
+
+Output:
+```json
+{
+  "user": {
+    "profile": "..."
+  }
+}
+```
+
+**Depth counting:**
+- Depth 0: Root level
+- Depth 1: First level of properties
+- Depth 2: Second level of properties, etc.
+
+**Recommended values:**
+- `1` - Only show top-level keys
+- `2` - Show 2 levels (good for most APIs)
+- `3` - Show 3 levels (detailed but not overwhelming)
+
+#### ExpandJsonCompact
+
+Formats JSON on a single line (no indentation):
+
+```yaml
+{{.Message}}{{ExpandJsonCompact .Message}}
+```
+
+**Use case:** Small JSON payloads where vertical space is limited
+
+**Example:**
+
+```
+Response: {"status":"ok","code":200}
+
+# Output:
+Response:
+{"status":"ok","code":200}
+```
+
+### Choosing the Right JSON Function
+
+| Function | Best For | Example Use Case |
+|----------|----------|------------------|
+| `ExpandJson` | Normal JSON (< 20 lines) | API responses, config objects |
+| `ExpandJsonLimit` | Long arrays or many fields | Lists of items, bulk responses |
+| `ExpandJsonLimitDepth` | Deeply nested objects | Complex API payloads with nested data |
+| `ExpandJsonCompact` | Small JSON, limited space | Status messages, simple objects |
 
 ### Conditional Logic
 
@@ -296,9 +410,11 @@ template: |
 template: '{{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorString "green" (Field .Fields "pod")}} {{ColorLevel .Level}} {{Bold (Field .Fields "handler")}} [{{ColorString "magenta" (Field .Fields "system")}}] {{.Message}}'
 ```
 
-### Real-World Example
+### Real-World Examples
 
-For dense logs with lots of metadata:
+#### Example 1: Dense Logs with Metadata
+
+For logs with lots of metadata fields:
 
 ```yaml
 contexts:
@@ -320,6 +436,64 @@ contexts:
   AsyncCachableAspect
 GET_PUT : get prd3400:nonprod:events:Z698xZu3Za1RM...
 ```
+
+#### Example 2: API Logs with JSON Payloads
+
+For logs containing JSON request/response payloads:
+
+```yaml
+contexts:
+  api-logs:
+    system: opensearch
+    index: api-logs
+    search:
+      printerOptions:
+        color: true
+        template: |
+          {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} {{ColorLevel .Level}} {{Bold (Field .Fields "endpoint")}} {{Field .Fields "method"}}
+          {{Trim .Message}}{{ExpandJsonLimitDepth .Message 2}}
+```
+
+**Input log:**
+```
+2026-01-06 14:30:15 INFO POST /api/payment Request: {"userId":"123","amount":{"value":100,"currency":"USD"},"details":{"items":[{"id":1,"price":100}]}}
+```
+
+**Output:**
+```
+14:30:15 INFO POST /api/payment
+Request:
+{
+  "userId": "123",
+  "amount": {
+    "value": 100,
+    "currency": "USD"
+  },
+  "details": "..."
+}
+```
+
+#### Example 3: Mixed Structured and Unstructured Logs
+
+For logs that sometimes contain JSON:
+
+```yaml
+contexts:
+  mixed-logs:
+    system: local
+    search:
+      printerOptions:
+        color: true
+        template: |
+          {{ColorTimestamp (FormatTimestamp .Timestamp "15:04:05")}} [{{ColorContext .ContextID}}] {{ColorLevel .Level}}
+          {{.Message}}{{ExpandJsonLimit .Message 15}}
+```
+
+**Benefits:**
+- Normal text logs display as-is
+- JSON payloads are automatically detected and formatted
+- Limited to 15 lines to prevent overwhelming output
+- Empty JSON `{}` is ignored
 
 Where:
 - **13:18:00** - dim gray
