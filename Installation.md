@@ -7,7 +7,7 @@ LogViewer can be installed on macOS, Linux, and Windows through various methods.
 The recommended installation method for macOS and Linux:
 
 ```bash
-brew tap bascanada/tap
+brew tap estran-studio/tap
 brew install logviewer
 ```
 
@@ -16,7 +16,7 @@ brew install logviewer
 For Windows users:
 
 ```powershell
-scoop bucket add bascanada https://github.com/bascanada/scoop-bucket
+scoop bucket add estran-studio https://github.com/estran-studio/scoop-bucket
 scoop install logviewer
 ```
 
@@ -39,7 +39,7 @@ paru -S logviewer-bin
 Download the latest release and install to `/usr/local/bin`:
 
 ```bash
-curl -L "https://github.com/bascanada/logviewer/releases/latest/download/logviewer-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/x86_64/amd64/')" -o ./logviewer && chmod +x ./logviewer
+curl -L "https://github.com/estran-studio/logviewer/releases/latest/download/logviewer-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" -o ./logviewer && chmod +x ./logviewer
 sudo mv ./logviewer /usr/local/bin/
 ```
 
@@ -54,7 +54,7 @@ logviewer() {
      -v $HOME/.logviewer/config.yaml:/config.yaml \
      -v $HOME/.ssh:/.ssh \
      -v /var/run/docker.sock:/var/run/docker.sock \
-     ghcr.io/bascanada/logviewer:latest "$@"
+     ghcr.io/estran-studio/logviewer:latest "$@"
 }
 ```
 
@@ -62,10 +62,10 @@ This mounts your config file, SSH keys (for SSH backend), and Docker socket (for
 
 ## Build from Source
 
-Requires Go 1.21 or later:
+Requires Go 1.27 or later:
 
 ```bash
-git clone https://github.com/bascanada/logviewer.git
+git clone https://github.com/estran-studio/logviewer.git
 cd logviewer
 make build
 make install PREFIX=$HOME/.local/bin
@@ -74,7 +74,7 @@ make install PREFIX=$HOME/.local/bin
 Or install directly with Go:
 
 ```bash
-go install github.com/bascanada/logviewer@latest
+go install github.com/estran-studio/logviewer@latest
 ```
 
 ## Verify Installation
@@ -82,7 +82,7 @@ go install github.com/bascanada/logviewer@latest
 After installation, verify it works:
 
 ```bash
-logviewer --version
+logviewer version
 ```
 
 ## Next Steps

@@ -299,14 +299,14 @@ See the [[LLM-Usage-Guide]] for best practices:
 ### How can I contribute?
 
 LogViewer is open source! You can:
-- Report bugs or request features via [GitHub Issues](https://github.com/bascanada/logviewer/issues)
+- Report bugs or request features via [GitHub Issues](https://github.com/estran-studio/logviewer/issues)
 - Submit pull requests
 - Improve documentation
-- Share your use cases in [Discussions](https://github.com/bascanada/logviewer/discussions)
+- Share your use cases in [GitHub Issues](https://github.com/estran-studio/logviewer/issues)
 
 ### How do I request a new backend?
 
-Open a [GitHub Issue](https://github.com/bascanada/logviewer/issues) with:
+Open a [GitHub Issue](https://github.com/estran-studio/logviewer/issues) with:
 - The log source type you need
 - How you currently access those logs
 - Any API documentation links

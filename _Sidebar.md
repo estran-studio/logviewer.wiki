@@ -32,4 +32,4 @@
 
 ---
 
-[GitHub](https://github.com/bascanada/logviewer) | [Issues](https://github.com/bascanada/logviewer/issues)
+[GitHub](https://github.com/estran-studio/logviewer) | [Issues](https://github.com/estran-studio/logviewer/issues)

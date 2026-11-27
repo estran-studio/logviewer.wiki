@@ -296,13 +296,12 @@ logviewer context list | grep "my-context"
 
 If you can't resolve an issue:
 
-1. **Search existing issues**: [GitHub Issues](https://github.com/bascanada/logviewer/issues)
+1. **Search existing issues**: [GitHub Issues](https://github.com/estran-studio/logviewer/issues)
 2. **Open a new issue**: Include:
-   - LogViewer version (`logviewer --version`)
+   - LogViewer version (`logviewer version`)
    - Relevant config (redact sensitive data)
    - Full error message
    - Steps to reproduce
-3. **Community discussions**: [GitHub Discussions](https://github.com/bascanada/logviewer/discussions)
 
 ## Next Steps
 

@@ -47,7 +47,7 @@ LogViewer solves the problem of managing logs scattered across multiple systemsâ
 
 ```bash
 # Install
-brew install bascanada/tap/logviewer
+brew install estran-studio/tap/logviewer
 
 # Interactive configuration wizard
 logviewer configure
@@ -58,9 +58,8 @@ logviewer -i my-app --last 10m query log
 
 ## Getting Help
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/bascanada/logviewer/issues)
-- **Discussions**: [Ask questions and share tips](https://github.com/bascanada/logviewer/discussions)
+- **GitHub Issues**: [Report bugs, request features, or ask questions](https://github.com/estran-studio/logviewer/issues)
 
 ## License
 
-LogViewer is open source under the [GNU General Public License v3.0](https://github.com/bascanada/logviewer/blob/main/LICENSE).
+LogViewer is open source under the [GNU General Public License v3.0](https://github.com/estran-studio/logviewer/blob/main/LICENSE).

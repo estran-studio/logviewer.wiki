@@ -1,6 +1,6 @@
 # TUI Mode (Alpha)
 
-> **Note:** The TUI (Text User Interface) mode is currently in **Alpha**. Features may change, and bugs might be present. Please report any issues on [GitHub](https://github.com/bascanada/logviewer/issues).
+> **Note:** The TUI (Text User Interface) mode is currently in **Alpha**. Features may change, and bugs might be present. Please report any issues on [GitHub](https://github.com/estran-studio/logviewer/issues).
 
 LogViewer includes an interactive TUI for exploring logs without leaving your terminal. It allows you to browse, filter, and switch between contexts efficiently using keyboard shortcuts.
 
